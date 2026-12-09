@@ -1,0 +1,32 @@
+name: Program event state
+
+on:
+  pull_request:
+    paths:
+      - index.html
+      - jelentkezes.html
+      - llms.txt
+      - sitemap.xml
+      - scripts/check_event_state.py
+      - .github/workflows/check-event-state.yml
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - jelentkezes.html
+      - llms.txt
+      - sitemap.xml
+      - scripts/check_event_state.py
+      - .github/workflows/check-event-state.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_event_state.py
