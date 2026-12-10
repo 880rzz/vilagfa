@@ -29,7 +29,10 @@ assert nodes and any("WebSite" in types(node) for node in nodes)
 assert any("EducationalOrganization" in types(node) for node in nodes)
 assert not any(types(node) & {"Event", "Offer"} for node in nodes)
 assert 'id="info"' in home and 'href="#info"' in home
-assert 'class="registration-dock' not in home
+assert home.count('<aside class="registration-dock registration-dock-single"') == 1
+assert '.registration-dock{position:fixed;' in home
+assert '.registration-dock-single{grid-template-columns:1fr}' in home
+assert re.search(r'@media\(max-width:780px\)\{[^\n]*\.registration-dock\{', home)
 assert 'class="whatsapp-float"' in home
 for label in re.findall(r'<a\b[^>]+event-details/taltos-dob-es-oromzene-schwedenplatz"[^>]*>(.*?)</a>', home):
     assert "korábbi alkalom adatlapja" in label.lower(), label
@@ -49,6 +52,15 @@ assert f'href="{next_link}">Esemény és jelentkezés</a>' in info[1]
 assert 'november 28.' not in info[1].lower()
 assert '15 EUR' not in info[1] and 'jelentkezés.html' not in info[1]
 assert 'Jelenleg nincs közzétéve új időpont' not in home
+dock = re.search(r'<aside class="registration-dock registration-dock-single" aria-label="Következő alkalom">([\s\S]*?)</aside>', home)
+assert dock, "The historical floating registration strip is required"
+for date_time in ("2027-01-10", "2027-01-10T10:00:00+01:00", "2027-01-10T12:30:00+01:00"):
+    assert f'datetime="{date_time}"' in dock[1] and f'datetime="{date_time}"' in info[1]
+assert f'href="{next_link}"' in dock[1]
+assert "Részletek és jelentkezés" in dock[1]
+assert "2026-11-28" not in dock[1] and "november 28." not in dock[1].lower()
+assert "taltos-dob-es-oromzene-schwedenplatz" not in dock[1]
+assert "15 EUR" not in dock[1]
 for source in ("llms.txt", "README.md"):
     assert '2027. január 10., vasárnap, 10:00–12:30 (Europe/Vienna)' in read(source)
     assert '2026. november 28' in read(source)
