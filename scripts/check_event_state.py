@@ -36,7 +36,23 @@ for label in re.findall(r'<a\b[^>]+event-details/taltos-dob-es-oromzene-schweden
 assert home.count("event-details/taltos-dob-es-oromzene-schwedenplatz") == 1
 assert '<time datetime="2026-11-28">2026. november 28.</time>' in home
 assert not any("november 28." in meta for meta in re.findall(r"<meta[^>]+>", home))
-assert "jelenleg nincs meghirdetett" in read("llms.txt").lower()
+# Next date is present in the existing participation section and matches the public summary.
+info = re.search(r'<section class="section info" id="info">([\s\S]*?)</section>', home)
+assert info, "Next session belongs in the participation section"
+assert '<h2>Következő foglalkozás</h2>' in info[1]
+assert '<time datetime="2027-01-10">2027. január 10., vasárnap</time>' in info[1]
+assert '<time datetime="2027-01-10T10:00:00+01:00">10:00</time>' in info[1]
+assert '<time datetime="2027-01-10T12:30:00+01:00">12:30</time>' in info[1]
+assert 'Laurenzerberg 5.' in info[1]
+next_link = "https://www.magyariskola.at/event-details/taltos-dob-es-oromzene-januar-10"
+assert f'href="{next_link}">Esemény és jelentkezés</a>' in info[1]
+assert 'november 28.' not in info[1].lower()
+assert '15 EUR' not in info[1] and 'jelentkezés.html' not in info[1]
+assert 'Jelenleg nincs közzétéve új időpont' not in home
+for source in ("llms.txt", "README.md"):
+    assert '2027. január 10., vasárnap, 10:00–12:30 (Europe/Vienna)' in read(source)
+    assert '2026. november 28' in read(source)
+    assert next_link in read(source)
 legacy = read("jelentkezes.html")
 assert 'url=./#info' in legacy and "event-details" not in legacy
 assert 'noindex,follow' in legacy
