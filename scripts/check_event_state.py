@@ -62,7 +62,7 @@ for date_time in ("2027-01-10", "2027-01-10T10:00:00+01:00", "2027-01-10T12:30:0
 assert dock[1].index(next_link) < dock[1].index(second_link)
 for date_time in ("2027-02-27", "2027-02-27T15:00:00+01:00", "2027-02-27T17:30:00+01:00"):
     assert f'datetime="{date_time}"' in dock[1] and f'datetime="{date_time}"' in info[1]
-assert "Részletek és jelentkezés" in dock[1]
+assert dock[1].count(">Jegyek</a>") == 2
 assert "2026-11-28" not in dock[1] and "november 28." not in dock[1].lower()
 assert "taltos-dob-es-oromzene-schwedenplatz" not in dock[1]
 assert "15 EUR" not in dock[1]
